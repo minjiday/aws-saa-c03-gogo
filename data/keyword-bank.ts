@@ -1,0 +1,40 @@
+import type { ServiceKeywordCard } from "@/types/exam";
+
+export const serviceSummaries: Record<string, string> = {
+  "Auto Scaling": "수요에 맞춰 EC2 수를 자동 조절해 가용성과 비용을 함께 관리한다.",
+  CloudFront: "전역 엣지 로케이션으로 정적·동적 콘텐츠를 더 빠르게 전달한다.",
+  CloudWatch: "지표, 로그, 알람을 통해 운영 상태를 관찰하고 자동 대응을 연결한다.",
+  "Direct Connect": "온프레미스와 AWS를 전용 회선으로 안정적으로 연결한다.",
+  DynamoDB: "지연이 매우 낮은 완전관리형 NoSQL 서비스다.",
+  EBS: "EC2에 연결하는 블록 스토리지다.",
+  EFS: "여러 EC2가 동시에 마운트할 수 있는 공유 파일 스토리지다.",
+  EC2: "가상 서버를 유연하게 운영할 때 사용하는 기본 컴퓨팅 서비스다.",
+  ELB: "트래픽을 여러 대상에 분산해 고가용성을 만든다.",
+  IAM: "사용자, 역할, 정책으로 AWS 권한을 제어한다.",
+  KMS: "암호화 키를 중앙에서 안전하게 관리한다.",
+  Lambda: "서버 관리 없이 이벤트 기반 코드를 실행한다.",
+  Organizations: "여러 AWS 계정을 통합 관리하고 거버넌스를 적용한다.",
+  RDS: "백업, 패치, Multi-AZ를 지원하는 관리형 관계형 데이터베이스다.",
+  "Route 53": "DNS, 헬스 체크, 라우팅 정책으로 트래픽을 분산한다.",
+  S3: "내구성이 높은 객체 스토리지로 데이터 레이크와 백업의 기본 축이다.",
+  "S3 Glacier": "장기 보관과 아카이브에 최적화된 저비용 스토리지다.",
+  "Secrets Manager": "비밀값을 자동 회전과 함께 안전하게 저장한다.",
+  SNS: "팬아웃 방식으로 여러 구독자에게 동시에 메시지를 전달한다.",
+  SQS: "시스템 간 결합을 낮추는 메시지 큐다.",
+  VPC: "AWS 네트워크의 IP, 서브넷, 라우팅, 보안을 정의한다.",
+};
+
+export const keywordCards: ServiceKeywordCard[] = [
+  { service: "CloudFront", trigger: "전역 캐싱", answer: "CloudFront", summary: "엣지 캐시로 지연 시간을 줄인다." },
+  { service: "SNS", trigger: "팬아웃 메시징", answer: "SNS", summary: "한 번 게시해 여러 구독자에게 전달한다." },
+  { service: "DynamoDB", trigger: "완전관리형 NoSQL", answer: "DynamoDB", summary: "짧은 지연 시간과 자동 확장이 강점이다." },
+  { service: "S3 Glacier", trigger: "아카이브 저장소", answer: "S3 Glacier", summary: "자주 읽지 않는 데이터 보관에 적합하다." },
+  { service: "Direct Connect", trigger: "전용 회선", answer: "Direct Connect", summary: "안정적이고 예측 가능한 네트워크 연결을 제공한다." },
+  { service: "Route 53", trigger: "지연 시간 기반 라우팅", answer: "Route 53", summary: "사용자를 가장 낮은 지연 지역으로 유도한다." },
+  { service: "EFS", trigger: "다중 EC2 공유 파일", answer: "EFS", summary: "리눅스 기반 공유 파일 시스템이 필요할 때 쓴다." },
+  { service: "EBS", trigger: "단일 EC2 블록 스토리지", answer: "EBS", summary: "부팅 디스크와 데이터 볼륨에 적합하다." },
+  { service: "Lambda", trigger: "이벤트 기반 서버리스", answer: "Lambda", summary: "짧은 실행과 자동 확장에 적합하다." },
+  { service: "Organizations", trigger: "계정 통합 거버넌스", answer: "Organizations", summary: "여러 계정에 SCP와 결제 통합을 적용한다." },
+  { service: "CloudWatch", trigger: "지표와 알람", answer: "CloudWatch", summary: "운영 모니터링의 기본 도구다." },
+  { service: "Secrets Manager", trigger: "비밀값 자동 회전", answer: "Secrets Manager", summary: "DB 자격 증명을 코드 밖에서 안전하게 관리한다." },
+];
