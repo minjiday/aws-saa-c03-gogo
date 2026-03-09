@@ -1,104 +1,85 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { MetricCard } from "@/components/metric-card";
 import { ServiceBadge } from "@/components/service-badge";
-import { questions } from "@/lib/questions";
-import { loadStudyState } from "@/lib/storage";
-import { buildDashboardSummary, getRecommendedQuestion, getReviewItems } from "@/lib/stats";
-import type { AttemptRecord } from "@/types/exam";
+import { useStudy } from "@/components/study-provider";
+import { buildDashboardData } from "@/lib/analytics";
 
 export function DashboardView() {
-  const [attempts, setAttempts] = useState<AttemptRecord[]>([]);
+  const { ready, questions, questionStates, attempts, meta, startNewCycle, resetProgress } = useStudy();
 
-  useEffect(() => {
-    const state = loadStudyState();
-    setAttempts(state.attempts);
-  }, []);
+  if (!ready) {
+    return <EmptyState title="학습 데이터를 불러오는 중입니다" description="IndexedDB에서 문제 풀과 학습 기록을 읽고 있습니다." />;
+  }
 
-  const summary = buildDashboardSummary(attempts);
-  const todayCorrect = summary.todayAttempts.filter((attempt) => attempt.isCorrect).length;
-  const todayWrong = summary.todayAttempts.length - todayCorrect;
-  const recommended = getRecommendedQuestion(attempts);
-  const reviewItems = getReviewItems(attempts).slice(0, 3);
+  const dashboard = buildDashboardData(questions, questionStates, attempts, meta);
 
   return (
     <div className="grid gap-5">
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard
-          label="오늘 학습 요약"
-          value={`${summary.todayAttempts.length}문제`}
-          hint={`맞음 ${todayCorrect} / 틀림 ${todayWrong}`}
-          tone="accent"
-        />
-        <MetricCard
-          label="누적 문제 수"
-          value={`${summary.totalAttempts}`}
-          hint={`전체 ${questions.length}문항 중 풀이 기록`}
-        />
-        <MetricCard label="정답률" value={`${summary.accuracy}%`} hint={`${summary.correctCount}개 정답`} />
-        <MetricCard label="오답 수" value={`${summary.incorrectCount}`} hint="최근 약점 복습 우선" tone="danger" />
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <MetricCard label="전체 문제 수" value={`${dashboard.totalQuestions}`} hint="내장 + 가져온 문제 풀" tone="accent" />
+        <MetricCard label="푼 문제 수" value={`${dashboard.solvedInCycle}`} hint={`${dashboard.cycleRate}% 진행`} />
+        <MetricCard label="미풀이 문제" value={`${dashboard.unseenCount}`} hint="다음 출제 1순위" />
+        <MetricCard label="오늘 복습 대상" value={`${dashboard.reviewDue}`} hint="SRS due 문제" tone="danger" />
+        <MetricCard label="북마크 수" value={`${dashboard.stats.bookmarkedCount}`} hint="정답 문제도 포함" />
       </section>
 
-      <section className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+      <section className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
         <article className="panel px-6 py-6">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-accent">Today Pick</p>
-          <h2 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900">오늘의 추천 문제</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
-            오답이 쌓인 서비스와 아직 안 푼 문제를 같이 반영해서 추천합니다.
-          </p>
-
-          <div className="mt-5 rounded-[28px] bg-slate-50 p-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="chip-strong bg-slate-900">{recommended.difficulty}</span>
-              {recommended.services.map((service) => (
-                <ServiceBadge key={service} service={service} />
-              ))}
-            </div>
-            <p className="mt-4 text-lg font-semibold leading-8 tracking-tight text-slate-900">
-              {recommended.question}
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-teal-700">Progress</p>
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-slate-950">회독 관리와 다음 행동</h2>
+          <div className="mt-4 rounded-[28px] bg-slate-950 px-5 py-5 text-white">
+            <p className="text-sm text-white/70">
+              {dashboard.cycleComplete
+                ? "현재 문제 풀 1회독이 완료되었습니다. 이제 복습 중심 회독으로 전환할 수 있습니다."
+                : "아직 안 푼 문제가 우선 출제됩니다. 출퇴근길에는 학습 모드에서 계속 풀기만 해도 됩니다."}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              {recommended.keywords.map((keyword) => (
-                <span key={keyword} className="chip">
-                  {keyword}
-                </span>
-              ))}
-            </div>
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href={`/quiz?questionId=${recommended.id}`}
-                className="rounded-2xl bg-accent px-5 py-4 text-center text-sm font-semibold text-white"
-              >
-                추천 문제 시작
+              <Link href="/quiz" className="rounded-2xl bg-teal-500 px-4 py-3 text-sm font-semibold text-white">
+                학습 모드 시작
               </Link>
-              <Link
-                href="/summary"
-                className="rounded-2xl border border-slate-200 bg-white px-5 py-4 text-center text-sm font-semibold text-slate-700"
-              >
-                오늘 복습 요약 보기
+              <Link href="/exam" className="rounded-2xl bg-white/10 px-4 py-3 text-sm font-semibold text-white">
+                시험 모드 세션
               </Link>
+              <Link href="/review?mode=due" className="rounded-2xl bg-white/10 px-4 py-3 text-sm font-semibold text-white">
+                오늘 복습 보기
+              </Link>
+              {dashboard.cycleComplete ? (
+                <button type="button" onClick={() => void startNewCycle()} className="rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-slate-950">
+                  2회독 시작
+                </button>
+              ) : null}
+              <button type="button" onClick={() => void resetProgress()} className="rounded-2xl border border-white/15 px-4 py-3 text-sm font-semibold text-white/85">
+                전체 진행도 리셋
+              </button>
             </div>
+          </div>
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            <Link href="/review?mode=wrong" className="rounded-[24px] bg-rose-50 px-4 py-4 text-sm font-semibold text-rose-700">
+              오답만 회독
+            </Link>
+            <Link href="/review?mode=bookmarked" className="rounded-[24px] bg-amber-50 px-4 py-4 text-sm font-semibold text-amber-700">
+              스크랩만 회독
+            </Link>
+            <Link href="/review?mode=all" className="rounded-[24px] bg-sky-50 px-4 py-4 text-sm font-semibold text-sky-700">
+              전체 복습 탐색
+            </Link>
           </div>
         </article>
 
         <article className="panel px-6 py-6">
-          <h2 className="section-title">자주 틀리는 서비스 TOP 5</h2>
+          <h2 className="section-title">약한 영역 TOP 5</h2>
           <div className="mt-4 space-y-3">
-            {summary.weakServices.length === 0 ? (
-              <EmptyState
-                title="아직 약점 데이터가 없습니다"
-                description="몇 문제만 풀면 어떤 AWS 서비스가 약한지 바로 보이기 시작합니다."
-              />
+            {dashboard.weakServices.length === 0 ? (
+              <EmptyState title="아직 약점 데이터가 없습니다" description="문제를 몇 개만 풀면 자주 틀리는 서비스와 도메인이 자동 집계됩니다." />
             ) : (
-              summary.weakServices.map((item, index) => (
-                <div key={item.name} className="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3">
+              dashboard.weakServices.map((item, index) => (
+                <div key={item.name} className="flex items-center justify-between rounded-[22px] bg-slate-50 px-4 py-3">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-white text-sm font-semibold text-slate-600">
-                      {index + 1}
-                    </span>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-white text-sm font-semibold text-slate-700">{index + 1}</span>
                     <p className="font-semibold text-slate-900">{item.name}</p>
                   </div>
                   <span className="chip">{item.count}회</span>
@@ -109,59 +90,46 @@ export function DashboardView() {
         </article>
       </section>
 
-      <section className="grid gap-5 lg:grid-cols-2">
-        <article className="panel px-6 py-6">
-          <h2 className="section-title">오늘 반복할 키워드</h2>
+      <section className="grid gap-5 lg:grid-cols-3">
+        <article className="panel px-5 py-5">
+          <h3 className="section-title">최근 상승 중인 영역</h3>
           <div className="mt-4 flex flex-wrap gap-2">
-            {summary.topKeywords.length === 0
-              ? ["전역 캐싱", "팬아웃", "Multi-AZ", "NAT 게이트웨이", "IAM 역할"].map((keyword) => (
-                  <span key={keyword} className="chip">
-                    {keyword}
-                  </span>
-                ))
-              : summary.topKeywords.map((item) => (
-                  <span key={item.name} className="chip">
-                    {item.name} {item.count}
-                  </span>
-                ))}
-          </div>
-          <p className="mt-4 text-sm leading-6 text-slate-600">
-            키워드는 맞고 틀린 문제에 모두 누적되지만, 오답에서 더 높은 가중치로 반복 노출됩니다.
-          </p>
-          <Link
-            href="/keywords"
-            className="mt-5 inline-flex rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white"
-          >
-            키워드 암기 화면으로
-          </Link>
-        </article>
-
-        <article className="panel px-6 py-6">
-          <h2 className="section-title">최근 오답</h2>
-          <div className="mt-4 space-y-3">
-            {reviewItems.length === 0 ? (
-              <EmptyState
-                title="오답노트가 비어 있습니다"
-                description="문제를 풀기 시작하면 최근에 틀린 문제부터 자동으로 정리됩니다."
-              />
+            {dashboard.risingAreas.length === 0 ? (
+              <span className="chip">최근 7일 오답 급증 영역 없음</span>
             ) : (
-              reviewItems.map((item) => (
-                <Link
-                  key={item.question.id}
-                  href={`/quiz?questionId=${item.question.id}`}
-                  className="block rounded-[24px] bg-slate-50 p-4"
-                >
-                  <p className="text-sm font-semibold text-slate-900">{item.question.question}</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {item.question.services.map((service) => (
-                      <ServiceBadge key={service} service={service} />
-                    ))}
-                  </div>
-                </Link>
-              ))
+              dashboard.risingAreas.map((item) => <span key={item.name} className="chip">{item.name} +{item.count}</span>)
             )}
           </div>
         </article>
+        <article className="panel px-5 py-5">
+          <h3 className="section-title">복습이 필요한 영역</h3>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {dashboard.reviewAreas.length === 0 ? (
+              <span className="chip">오늘 due 문제 없음</span>
+            ) : (
+              dashboard.reviewAreas.map((item) => <span key={item.name} className="chip">{item.name} {item.count}</span>)
+            )}
+          </div>
+        </article>
+        <article className="panel px-5 py-5">
+          <h3 className="section-title">자주 헷갈리는 비교 개념</h3>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {dashboard.confusingComparisons.length === 0 ? (
+              <span className="chip">비교 개념 데이터 없음</span>
+            ) : (
+              dashboard.confusingComparisons.map((item) => <span key={item.name} className="chip">{item.name}</span>)
+            )}
+          </div>
+        </article>
+      </section>
+
+      <section className="panel px-6 py-6">
+        <h2 className="section-title">도메인 분포</h2>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {dashboard.weakDomains.map((item) => (
+            <ServiceBadge key={item.name} service={`${item.name} ${item.count}`} />
+          ))}
+        </div>
       </section>
     </div>
   );

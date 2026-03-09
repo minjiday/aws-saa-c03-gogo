@@ -1,26 +1,30 @@
+"use client";
+
 export function MetricCard({
   label,
   value,
   hint,
-  tone = "default",
+  tone = "neutral",
 }: {
   label: string;
   value: string;
-  hint: string;
-  tone?: "default" | "accent" | "danger";
+  hint?: string;
+  tone?: "neutral" | "accent" | "danger";
 }) {
   const toneClass =
     tone === "accent"
-      ? "border-accent/15 bg-accent/5"
+      ? "from-teal-600 to-cyan-600 text-white"
       : tone === "danger"
-        ? "border-coral/20 bg-coral/5"
-        : "border-white/80 bg-white/90";
+        ? "from-rose-600 to-orange-500 text-white"
+        : "from-white to-slate-50 text-slate-900";
 
   return (
-    <article className={`panel border px-5 py-4 ${toneClass}`}>
-      <p className="text-sm font-medium text-slate-500">{label}</p>
-      <p className="mt-3 text-3xl font-semibold tracking-tight text-slate-900">{value}</p>
-      <p className="mt-2 text-sm text-slate-600">{hint}</p>
+    <article className={`rounded-[28px] bg-gradient-to-br px-5 py-5 shadow-panel ${toneClass}`}>
+      <p className={`text-xs font-semibold uppercase tracking-[0.22em] ${tone === "neutral" ? "text-slate-500" : "text-white/80"}`}>
+        {label}
+      </p>
+      <p className="mt-3 text-3xl font-semibold tracking-tight">{value}</p>
+      {hint ? <p className={`mt-2 text-sm ${tone === "neutral" ? "text-slate-600" : "text-white/85"}`}>{hint}</p> : null}
     </article>
   );
 }

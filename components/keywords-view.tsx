@@ -1,60 +1,51 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { EmptyState } from "@/components/empty-state";
-import { loadStudyState } from "@/lib/storage";
-import { getKeywordCardsForDisplay, rankKeywords } from "@/lib/stats";
-import type { AttemptRecord } from "@/types/exam";
+import { useStudy } from "@/components/study-provider";
+import { buildKeywordCards } from "@/lib/analytics";
 
 export function KeywordsView() {
-  const [attempts, setAttempts] = useState<AttemptRecord[]>([]);
+  const { ready, questions, questionStates } = useStudy();
 
-  useEffect(() => {
-    const state = loadStudyState();
-    setAttempts(state.attempts);
-  }, []);
+  if (!ready) {
+    return <EmptyState title="키워드 카드를 준비하는 중입니다" description="틀린 문제와 스크랩 문제에서 우선순위를 계산하고 있습니다." />;
+  }
 
-  const cards = getKeywordCardsForDisplay(attempts);
-  const topKeywords = rankKeywords(attempts, 12);
+  const cards = buildKeywordCards(questions, questionStates);
 
   return (
     <div className="grid gap-5">
       <section className="panel px-6 py-6">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-accent">Keyword Drill</p>
-        <h2 className="mt-3 text-2xl font-semibold tracking-tight text-slate-900">문제 풀이 중 반복 노출된 키워드</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
-          오답에서 많이 나온 키워드는 더 자주 위로 올라옵니다. 출퇴근길에는 카드만 빠르게 훑어도 패턴 복습이 됩니다.
-        </p>
+        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-teal-700">Keyword Drill</p>
+        <h2 className="mt-3 text-2xl font-semibold tracking-tight text-slate-950">시험형 키워드와 비교 포인트 반복</h2>
+        <p className="mt-2 text-sm leading-6 text-slate-600">정답 키워드, 함정 키워드, 유사 서비스 비교를 한 장씩 빠르게 훑도록 구성했습니다.</p>
       </section>
 
-      <section className="panel px-6 py-6">
-        <h3 className="section-title">내가 많이 마주친 키워드</h3>
-        {topKeywords.length === 0 ? (
-          <EmptyState
-            title="아직 개인화 키워드가 없습니다"
-            description="먼저 몇 문제만 풀면 틀린 문제 중심으로 키워드가 자동 집계됩니다."
-          />
-        ) : (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {topKeywords.map((item) => (
-              <span key={item.name} className="chip">
-                {item.name} {item.count}
-              </span>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {cards.map((card) => (
-          <article key={`${card.service}-${card.trigger}`} className="panel px-5 py-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">{card.service}</p>
-            <p className="mt-4 text-lg font-semibold tracking-tight text-slate-900">{card.trigger}</p>
-            <p className="mt-3 text-2xl font-semibold text-accent">{card.answer}</p>
-            <p className="mt-3 text-sm leading-6 text-slate-600">{card.summary}</p>
-          </article>
-        ))}
-      </section>
+      {cards.length === 0 ? (
+        <EmptyState title="아직 개인화 카드가 없습니다" description="문제를 풀거나 스크랩하면 카드가 자동으로 개인화됩니다." />
+      ) : (
+        <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {cards.map((card) => (
+            <article key={card.id} className="panel px-5 py-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">{card.service}</p>
+              <p className="mt-4 text-lg font-semibold tracking-tight text-slate-950">{card.keyword}</p>
+              <div className="mt-4 rounded-[24px] bg-emerald-50 p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">정답 키워드</p>
+                <p className="mt-2 text-sm leading-6 text-emerald-900">{card.answerKeyword}</p>
+              </div>
+              <div className="mt-3 rounded-[24px] bg-rose-50 p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-700">함정 키워드</p>
+                <p className="mt-2 text-sm leading-6 text-rose-900">{card.trapKeyword}</p>
+              </div>
+              <div className="mt-3 rounded-[24px] bg-slate-50 p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">유사 비교</p>
+                <p className="mt-2 text-sm leading-6 text-slate-700">{card.compare}</p>
+                <p className="mt-3 text-sm leading-6 text-slate-700">{card.memoryTip}</p>
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
     </div>
   );
 }
