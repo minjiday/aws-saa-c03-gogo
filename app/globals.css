@@ -7,16 +7,15 @@
 }
 
 html {
-  background: #f7f3ea;
+  background:
+    radial-gradient(circle at top left, rgba(13, 148, 136, 0.18), transparent 28%),
+    radial-gradient(circle at top right, rgba(245, 158, 11, 0.16), transparent 22%),
+    linear-gradient(180deg, #fffdf8 0%, #f4ede3 100%);
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at top left, rgba(15, 118, 110, 0.16), transparent 26%),
-    radial-gradient(circle at top right, rgba(217, 119, 87, 0.12), transparent 22%),
-    linear-gradient(180deg, #fffdf8 0%, #f5f1e8 100%);
   color: #0f172a;
   font-family:
     "Pretendard",
@@ -38,12 +37,17 @@ a {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
+::selection {
+  background: rgba(13, 148, 136, 0.18);
+}
+
 .panel {
-  @apply rounded-[28px] border border-white/80 bg-white/90 shadow-panel backdrop-blur;
+  @apply rounded-[30px] border border-white/75 bg-white/90 shadow-panel backdrop-blur;
 }
 
 .chip {
@@ -51,9 +55,9 @@ select {
 }
 
 .chip-strong {
-  @apply inline-flex items-center rounded-full bg-accent px-3 py-1 text-xs font-semibold text-white;
+  @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold text-white;
 }
 
 .section-title {
-  @apply text-lg font-semibold tracking-tight text-slate-900;
+  @apply text-lg font-semibold tracking-tight text-slate-950;
 }
